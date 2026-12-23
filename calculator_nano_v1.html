@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Proyeksi Profit Nanoforge</title>
+<style>
+:root{--bg:#0F1621;--p:#162130;--p2:#1D2B3E;--ln:#2A3A52;--tx:#E9EEF6;--mu:#93A3BA;--em:#FF8A3D;--em2:#FFB27A;--ok:#4FD1A5;--bad:#FF6464;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 var(--sans);padding:28px 16px 70px}
+.wrap{max-width:1080px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:18px;border-bottom:2px solid var(--em)}
+h1{margin:0;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--mu);max-width:60ch}
+.layout{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.hint{color:var(--mu);font-size:13px;margin:0 0 12px}
+label.l{display:block;font-size:13px;color:var(--mu);margin:0 0 5px}
+input[type=number]{width:100%;background:var(--p2);border:1px solid var(--ln);color:var(--tx);font:inherit;font-variant-numeric:tabular-nums;padding:10px 12px;border-radius:8px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub{font-size:12px;margin-bottom:4px;display:block}
+.lo{color:var(--ok)}.hi{color:var(--em2)}
+.blk{margin-bottom:16px}.blk:last-child{margin-bottom:0}
+.blk>b{display:block;font-weight:600;margin-bottom:2px}
+.seg{display:flex;background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:3px;gap:3px;margin-bottom:14px}
+.seg button,.seg label{flex:1;text-align:center;background:none;border:0;color:var(--mu);font:inherit;font-size:13px;padding:8px 6px;border-radius:6px;cursor:pointer}
+.seg .on,.seg label:has(input:checked){background:var(--em);color:#2A1300;font-weight:600}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--p2);border:1px solid var(--ln);color:var(--tx);font:inherit;font-size:13px;padding:7px 12px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#2A1300;font-weight:600}
+.chip.lock{opacity:.6;cursor:default;border-style:dashed}
+.addb{padding-top:14px;margin-top:14px;border-top:1px dashed var(--ln)}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--p2);border:1px solid var(--ln);color:var(--tx);font:inherit;font-size:13px;padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--em)}
+.empty{border:1px dashed var(--ln);border-radius:12px;padding:30px;color:var(--mu);text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--p2);border-radius:10px;padding:11px 13px}
+.kpi span{display:block;font-size:12px;color:var(--mu)}
+.kpi b{font-size:18px;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--mu);font-weight:500;font-size:12.5px}
+tfoot td{font-weight:700;color:var(--em2);border-bottom:0}
+.tag{font-size:11px;color:var(--em);margin-left:6px}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.s{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:14px}
+.s.best{border-color:var(--ok)}
+.s h3{margin:0 0 8px;font-size:13.5px;font-weight:600}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);padding:2px 0}
+.row span:last-child{color:var(--tx);font-variant-numeric:tabular-nums}
+.pf{font-size:22px;font-weight:700;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.pct{font-size:13px;margin-left:6px;font-weight:500}
+.up{color:var(--ok)}.dn{color:var(--bad)}.eq{color:var(--mu)}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;color:#0B1A14;font-weight:700}
+.up.badge{background:var(--ok)}.dn.badge{background:var(--bad);color:#fff}.eq.badge{background:var(--mu)}
+.note{color:var(--mu);font-size:13px;margin:10px 0 0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--em);color:#2A1300;padding:8px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Kalkulator proyeksi profit nanoforge</h1>
+    <p>Isi data di kiri, hasil langsung muncul di kanan. Semua kolom mulai kosong; angka di dalam kolom hanya contoh.</p>
+  </div>
+  <div class="bar"><button class="btn" id="copyBtn">Salin ringkasan</button><button class="btn" id="resetBtn">Reset semua</button></div>
+</header>
+
+<div class="layout">
+<div>
+  <section class="card">
+    <h2>1. Jumlah Ai Brain</h2>
+    <p class="hint">Setiap 20 Ai Brain dihancurkan menjadi 1 pcs untuk tiap tool lainnya.</p>
+    <div class="seg" id="modeSeg">
+      <button type="button" data-mode="1">Dari jumlah Ai Brain</button>
+      <button type="button" data-mode="2">Dari modal WL</button>
+    </div>
+    <div id="m1">
+      <label class="l" for="ai">Total Ai Brain yang ingin dihancurkan</label>
+      <input type="number" id="ai" data-k="ai" min="1" inputmode="numeric" placeholder="cth 2000">
+    </div>
+    <div id="m2">
+      <label class="l" for="wl">Modal WL untuk membeli Ai Brain</label>
+      <input type="number" id="wl" data-k="wl" min="0" step="any" inputmode="decimal" placeholder="cth 300">
+      <p class="hint" style="margin:14px 0 8px">Harga beli Ai Brain per 1 WL. Contoh: 7 berarti 7 Ai Brain = 1 WL.</p>
+      <div class="g2">
+        <div><span class="sub lo">Beli murah</span><input type="number" data-k="bb" min="0" step="any" inputmode="decimal" placeholder="cth 7"></div>
+        <div><span class="sub hi">Beli mahal</span><input type="number" data-k="ba" min="0" step="any" inputmode="decimal" placeholder="cth 8"></div>
+      </div>
+      <span class="sub" style="margin:14px 0 6px;color:var(--mu)">Tampilkan rincian konversi untuk</span>
+      <div class="seg" id="pickSeg" style="margin-bottom:0">
+        <button type="button" data-pick="1">Beli murah</button>
+        <button type="button" data-pick="2">Beli mahal</button>
+      </div>
+      <p class="note" id="aiCalc"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Additional tools yang tidak ingin dihancurkan</h2>
+    <p class="hint">Tool yang dipilih disimpan sebagai hasil jual dan tidak ikut dihancurkan. Tactical Drone dan Teleporter Charge sudah otomatis terkunci.</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Harga beli dan jual</h2>
+    <p class="hint">Isi harga murah dan harga mahal untuk membandingkan skenario beli dan jual.</p>
+    <div class="blk" id="buyBlk"><b>Harga beli Ai Brain</b><p class="hint">Ai Brain per 1 WL. Contoh: 7 berarti 7 Ai Brain = 1 WL.</p>
+      <div class="g2"><div><span class="sub lo">Murah</span><input type="number" data-k="bb" min="0" step="any" inputmode="decimal" placeholder="cth 7"></div>
+      <div><span class="sub hi">Mahal</span><input type="number" data-k="ba" min="0" step="any" inputmode="decimal" placeholder="cth 8"></div></div></div>
+    <div class="blk"><b>Harga jual Tactical Drone</b><p class="hint">Drone per 1 WL. Contoh: 4 berarti 4 Drone = 1 WL.</p>
+      <div class="g2"><div><span class="sub lo">Murah</span><input type="number" data-k="db" min="0" step="any" inputmode="decimal" placeholder="cth 4"></div>
+      <div><span class="sub hi">Mahal</span><input type="number" data-k="da" min="0" step="any" inputmode="decimal" placeholder="cth 5"></div></div></div>
+    <div class="blk"><b>Harga jual Teleporter Charge</b><p class="hint">WL per 1 Teleporter. Contoh: 1.5 berarti 1 Teleporter = 1.5 WL.</p>
+      <div class="g2"><div><span class="sub lo">Murah</span><input type="number" data-k="tb" min="0" step="any" inputmode="decimal" placeholder="cth 1.5"></div>
+      <div><span class="sub hi">Mahal</span><input type="number" data-k="ta" min="0" step="any" inputmode="decimal" placeholder="cth 2"></div></div></div>
+    <div id="addPrices"></div>
+  </section>
+</div>
+
+<div id="out" aria-live="polite"></div>
+</div>
+</div>
+<div id="toast">Tersalin</div>
+
+<script>
+const N=["","Ai Brain","Cyborg Diplomat","Galacticbolt","Gigablaster","Torpedo","Hypershield","Quadriscanner","Space Meds","Star Suplies","Stellar Document","Tactical Drone","Teleporter Charge"];
+const LOCK=[11,12],OPT=[2,3,4,5,6,7,8,9,10],KEY="nanoforge_kalkulator_v1";
+const $=s=>document.querySelector(s);
+let S={mode:1,pick:1,v:{},sel:[],fm:{}};
+try{localStorage.removeItem(KEY)}catch(e){}
+const save=()=>{};
+const f=(x,d=0)=>Number(x).toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=k=>{const x=parseFloat(S.v[k]);return isNaN(x)?null:x};
+const sg=x=>(x>0?"+":"")+f(x,2);
+let lastText="";
+
+function simulate(ai,sel){
+  const P=new Set([...LOCK,...sel]),q=Array(13).fill(0),d=Array(13).fill(0);
+  const b=Math.floor(ai/20);d[1]=b*20;q[1]=ai%20;
+  for(let n=2;n<=12;n++)q[n]=b;
+  let it=0,go=true;
+  while(go){it++;go=false;
+    for(let n=1;n<=12;n++){
+      if(P.has(n)||q[n]<20)continue;
+      const c=Math.floor(q[n]/20);d[n]+=c*20;q[n]%=20;go=true;
+      for(let m=1;m<=12;m++)if(m!==n)q[m]+=c;
+    }}
+  return{q,d,it,P,b};
+}
+function value(q,dp,tp,ap,sel){
+  const add={};let tot=q[11]/dp+q[12]*tp;
+  sel.forEach(n=>{add[n]=S.fm[n]==2?q[n]/ap[n]:q[n]*ap[n];tot+=add[n]});
+  return{drone:q[11]/dp,tele:q[12]*tp,add,tot};
+}
+
+function renderChips(){
+  $("#chips").innerHTML=LOCK.map(n=>`<span class="chip lock">${N[n]} (otomatis)</span>`).join("")+
+    OPT.map(n=>`<button type="button" class="chip" data-t="${n}" aria-pressed="${S.sel.includes(n)}">${N[n]}</button>`).join("");
+}
+function renderAdd(){
+  $("#addPrices").innerHTML=S.sel.map(n=>{
+    const f2=S.fm[n]==2;
+    return `<div class="addb"><b>Harga jual ${N[n]}</b>
+    <div class="seg" style="margin:8px 0">
+      <label><input type="radio" name="fm${n}" value="1" data-fm="${n}" ${f2?"":"checked"}>WL per item</label>
+      <label><input type="radio" name="fm${n}" value="2" data-fm="${n}" ${f2?"checked":""}>Item per WL</label></div>
+    <p class="hint" id="fh${n}">${f2?"Contoh: 5 berarti 5 item = 1 WL":"Contoh: 2 berarti 1 item = 2 WL"}</p>
+    <div class="g2"><div><span class="sub lo">Murah</span><input type="number" data-k="ab${n}" min="0" step="any" inputmode="decimal" placeholder="cth 2" value="${S.v["ab"+n]??""}"></div>
+    <div><span class="sub hi">Mahal</span><input type="number" data-k="aa${n}" min="0" step="any" inputmode="decimal" placeholder="cth 3" value="${S.v["aa"+n]??""}"></div></div></div>`}).join("");
+}
+function fillInputs(){
+  document.querySelectorAll("[data-k]").forEach(i=>i.value=S.v[i.dataset.k]??"");
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.mode==S.mode));
+  document.querySelectorAll("#pickSeg button").forEach(b=>b.classList.toggle("on",b.dataset.pick==S.pick));
+  $("#buyBlk").style.display=S.mode==1?"":"none";
+  $("#m1").style.display=S.mode==1?"":"none";
+  $("#m2").style.display=S.mode==2?"":"none";
+}
+
+function calc(){
+  const out=$("#out");
+  const wl=num("wl"),rL=num("bb"),rH=num("ba");
+  const aiL=wl>0&&rL>0?wl*rL:null,aiH=wl>0&&rH>0?wl*rH:null;
+  const ai=S.mode==1?num("ai"):(S.pick==1?aiL:aiH);
+  if(S.mode==2)$("#aiCalc").innerHTML=ai?`Beli ${S.pick==1?"murah":"mahal"}: <b>${f(ai,2)}</b> Ai Brain`:"";
+  if(!ai||ai<=0){
+    out.innerHTML=`<div class="empty">Mulai dengan mengisi langkah 1: jumlah Ai Brain, atau modal WL dan harga beli.<br>Hasil konversi akan tampil di sini secara langsung.</div>`;lastText="";return}
+  const sel=S.sel,s=simulate(ai,sel);
+  let h=`<section class="card"><h2>Hasil konversi${S.mode==2?(S.pick==1?" (beli murah)":" (beli mahal)"):""}</h2>
+  <div class="kpis"><div class="kpi"><span>Ai Brain dipakai</span><b>${f(ai,ai%1?2:0)}</b></div>
+  <div class="kpi"><span>Total dihancurkan</span><b>${f(s.d.reduce((a,b)=>a+b,0))}</b></div>
+  <div class="kpi"><span>Total iterasi</span><b>${s.it}</b></div></div>
+  <div class="tw"><table><thead><tr><th>Tool</th><th>Jumlah akhir</th><th>Dihancurkan</th></tr></thead><tbody>`+
+  Array.from({length:12},(_,i)=>i+1).map(n=>`<tr><td>${N[n]}${s.P.has(n)?'<span class="tag">tidak dihancurkan</span>':""}</td><td>${f(s.q[n],s.q[n]%1?2:0)}</td><td>${s.d[n]?f(s.d[n]):"-"}</td></tr>`).join("")+
+  `</tbody></table></div></section>`;
+
+  // validasi harga
+  const miss=[];const pos=(k,l)=>{const x=num(k);if(x===null||x<=0)miss.push(l);return x};
+  const bb=pos("bb","harga beli murah"),ba=pos("ba","harga beli mahal"),db=pos("db","Drone jual murah"),da=pos("da","Drone jual mahal");
+  const tb=num("tb"),ta=num("ta");if(tb===null||tb<0)miss.push("Teleporter jual murah");if(ta===null||ta<0)miss.push("Teleporter jual mahal");
+  const apL={},apH={};
+  sel.forEach(n=>{apL[n]=pos("ab"+n,N[n]+" jual murah");apH[n]=pos("aa"+n,N[n]+" jual mahal")});
+  if(miss.length){
+    out.innerHTML=h+`<div class="empty">Lengkapi harga di langkah 3 untuk melihat profit.<br><small>Belum diisi: ${miss.join(", ")}</small></div>`;lastText="";return}
+
+  const vl=value(s.q,db,tb,apL,sel),vh=value(s.q,da,ta,apH,sel);
+  const rows=(a,b,c)=>`<tr><td>${a}</td><td>${f(s.q[b],s.q[b]%1?2:0)}</td><td>${f(c[0],2)}</td><td>${f(c[1],2)}</td></tr>`;
+  h+=`<section class="card"><h2>Nilai jual (WL)</h2><div class="tw"><table><thead><tr><th>Tool</th><th>Jumlah</th><th>Jual murah</th><th>Jual mahal</th></tr></thead><tbody>`+
+    rows("Tactical Drone",11,[vl.drone,vh.drone])+rows("Teleporter Charge",12,[vl.tele,vh.tele])+
+    sel.map(n=>rows(N[n],n,[vl.add[n],vh.add[n]])).join("")+
+    `</tbody><tfoot><tr><td colspan="2">Total</td><td>${f(vl.tot,2)}</td><td>${f(vh.tot,2)}</td></tr></tfoot></table></div></section>`;
+
+  let sc;
+  if(S.mode==1){const mb=ai/bb,ma=ai/ba;
+    sc=[["Beli murah, jual murah",mb,vl.tot,bb],["Beli murah, jual mahal",mb,vh.tot,bb],["Beli mahal, jual murah",ma,vl.tot,ba],["Beli mahal, jual mahal",ma,vh.tot,ba]]}
+  else{sc=[];
+    [S.pick==1?["Beli murah",aiL,bb]:["Beli mahal",aiH,ba]].forEach(([lab,a,rt])=>{
+      const q=simulate(a,sel).q,x=value(q,db,tb,apL,sel).tot,y=value(q,da,ta,apH,sel).tot;
+      sc.push([lab+", jual murah",wl,x,rt,a],[lab+", jual mahal",wl,y,rt,a])})}
+  sc=sc.map(([t,m,r,rt,a])=>({t,m,r,a,p:r-m,pc:(r-m)/m*100,rt}));
+  const best=Math.max(...sc.map(x=>x.p));
+  const st=p=>p>0?["up","PROFIT"]:p<0?["dn","RUGI"]:["eq","BALANCE"];
+  h+=`<section class="card"><h2>Profit atau rugi, ${sc.length} skenario</h2><p class="hint">${S.mode==2?"Hanya harga beli yang dipilih di langkah 1 yang dihitung. ":""}Skenario terbaik diberi garis hijau.</p><div class="sc">`+
+    sc.map(x=>{const[c,l]=st(x.p);return `<div class="s ${x.p===best&&best>0?"best":""}"><h3>${x.t}</h3>
+    <div class="row"><span>Harga beli</span><span>${f(x.rt,2)} Ai Brain/WL</span></div>${x.a?`<div class="row"><span>Ai Brain dibeli</span><span>${f(x.a,2)}</span></div>`:""}
+    <div class="row"><span>Modal</span><span>${f(x.m,2)} WL</span></div>
+    <div class="row"><span>Hasil jual</span><span>${f(x.r,2)} WL</span></div>
+    <div class="pf ${c}">${sg(x.p)} WL<span class="pct">${sg(x.pc)}%</span></div><span class="badge ${c}">${l}</span></div>`}).join("")+`</div></section>`;
+  out.innerHTML=h;
+  lastText=`Kalkulator Proyeksi Profit Nanoforge\nAi Brain: ${f(ai,2)} | Iterasi: ${s.it}\nNilai jual murah: ${f(vl.tot,2)} WL | mahal: ${f(vh.tot,2)} WL\n`+
+    sc.map(x=>`${x.t}: modal ${f(x.m,2)} WL, hasil ${f(x.r,2)} WL, ${sg(x.p)} WL (${sg(x.pc)}%)`).join("\n");
+}
+
+document.addEventListener("input",e=>{const k=e.target.dataset.k;if(k){S.v[k]=e.target.value;save();calc()}});
+document.addEventListener("change",e=>{const n=e.target.dataset.fm;if(n){S.fm[n]=e.target.value;$("#fh"+n).textContent=e.target.value==2?"Contoh: 5 berarti 5 item = 1 WL":"Contoh: 2 berarti 1 item = 2 WL";save();calc()}});
+$("#chips").addEventListener("click",e=>{const t=+e.target.dataset.t;if(!t)return;
+  S.sel=S.sel.includes(t)?S.sel.filter(x=>x!==t):[...S.sel,t].sort((a,b)=>a-b);
+  save();renderChips();renderAdd();calc()});
+$("#pickSeg").addEventListener("click",e=>{const m=e.target.dataset.pick;if(!m)return;S.pick=+m;save();fillInputs();calc()});
+$("#modeSeg").addEventListener("click",e=>{const m=e.target.dataset.mode;if(!m)return;S.mode=+m;save();fillInputs();calc()});
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1400)}
+$("#copyBtn").onclick=()=>{if(!lastText)return toast("Belum ada hasil untuk disalin");
+  (navigator.clipboard?navigator.clipboard.writeText(lastText):Promise.reject()).then(()=>toast("Ringkasan tersalin"),()=>{const t=document.createElement("textarea");t.value=lastText;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("Ringkasan tersalin")})};
+$("#resetBtn").onclick=()=>{if(!confirm("Kosongkan semua isian?"))return;S={mode:1,pick:1,v:{},sel:[],fm:{}};save();renderChips();renderAdd();fillInputs();calc()};
+
+renderChips();renderAdd();fillInputs();calc();
+</script>
+</body>
+</html>
